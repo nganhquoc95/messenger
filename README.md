@@ -47,3 +47,12 @@ This builds and publishes to configured distribution channels.
 - Show/Hide window functionality
 - Clear Cache and temporary data
 - Message badge counter from page title
+- Voice and video calls using the computer's microphone and camera
+
+## Calls
+
+Messenger voice and video calls use the microphone and camera permissions provided
+to the Messenger website. The app allows those permissions only for HTTPS
+Messenger and Facebook domains. On macOS, approve the microphone and camera
+requests in the system dialogs; if access was previously denied, enable it for
+Messenger in System Settings under Privacy & Security.

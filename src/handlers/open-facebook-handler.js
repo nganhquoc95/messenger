@@ -6,6 +6,13 @@ const replaceMessengerToProfile = require('./facebook/replace-messenger-to-profi
 const preventOpenPost = require('./facebook/prevent-open-post');
 
 const openFacebookHandler = ({ url }) => {
+    if (url === 'about:blank') {
+        return { action: 'allow' };
+    }
+    if (url.startsWith('about:')) {
+        return { action: 'deny' };
+    }
+
     shell.openExternal(url);
     return { action: 'deny' };
 

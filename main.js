@@ -9,6 +9,7 @@ const {
     dialog,
     ipcMain,
     shell,
+    systemPreferences,
 } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -54,6 +55,76 @@ autoUpdater.on('update-downloaded', (info) => {
 
 let win;
 
+const isMessengerOrigin = (url) => {
+    try {
+        const parsedUrl = new URL(url);
+        const hostname = parsedUrl.hostname.toLowerCase();
+        const isAllowedHost = hostname === 'messenger.com'
+            || hostname.endsWith('.messenger.com')
+            || hostname === 'facebook.com'
+            || hostname.endsWith('.facebook.com');
+
+        return parsedUrl.protocol === 'https:' && isAllowedHost;
+    } catch {
+        return false;
+    }
+};
+
+const getRequestedMediaTypes = (permission, details) => {
+    const mediaTypes = details && details.mediaTypes;
+
+    if (permission === 'audioCapture') {
+        return ['audio'];
+    }
+    if (permission === 'videoCapture') {
+        return ['video'];
+    }
+    if (permission !== 'media' || !Array.isArray(mediaTypes)) {
+        return [];
+    }
+
+    return mediaTypes.filter((type) => type === 'audio' || type === 'video');
+};
+
+const configureMediaPermissions = () => {
+    const defaultSession = session.defaultSession;
+
+    defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+        const requestingUrl = details.requestingUrl || webContents.getURL();
+        const mediaTypes = getRequestedMediaTypes(permission, details);
+        if (!isMessengerOrigin(requestingUrl) || mediaTypes.length === 0) {
+            callback(false);
+            return;
+        }
+
+        const grantMediaPermission = async () => {
+            if (process.platform === 'darwin') {
+                for (const mediaType of mediaTypes) {
+                    const granted = await systemPreferences.askForMediaAccess(
+                        mediaType === 'audio' ? 'microphone' : 'camera'
+                    );
+                    if (!granted) {
+                        callback(false);
+                        return;
+                    }
+                }
+            }
+
+            callback(true);
+        };
+
+        grantMediaPermission().catch((error) => {
+            console.error('Failed to request Messenger media access:', error);
+            callback(false);
+        });
+    });
+
+    defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
+        return isMessengerOrigin(requestingOrigin)
+            && getRequestedMediaTypes(permission, details).length > 0;
+    });
+};
+
 const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
@@ -75,6 +146,8 @@ const reattachChatTitleOverride = async () => {
 
 
 app.whenReady().then(() => {
+    configureMediaPermissions();
+
     const splash = new BrowserWindow({
         width: 400,
         height: 500,
@@ -333,6 +406,10 @@ app.whenReady().then(() => {
         try {
             const parsedUrl = new URL(url);
             const domain = parsedUrl.hostname;
+
+            if (parsedUrl.protocol === 'about:') {
+                return;
+            }
 
             // Handle Facebook's outward link redirection
             if (domain === 'l.facebook.com' || domain === 'lm.facebook.com') {

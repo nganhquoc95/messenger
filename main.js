@@ -18,6 +18,10 @@ const { openFacebookHandler } = require('./src/handlers/open-facebook-handler');
 const { getUnreadMessageCounter } = require('./src/handlers/get-unread-message-counter');
 const { switchChat } = require('./src/handlers/switch-chat');
 const { overrideChatTitleClick } = require('./src/handlers/override-chat-title-clicker');
+const {
+    createMediaPermissionManager,
+    isTrustedAppOrigin
+} = require('./src/media-permissions');
 const styleMessages = require('./src/handlers/styles/messages');
 const { autoUpdater } = require('electron-updater');
 
@@ -54,76 +58,95 @@ autoUpdater.on('update-downloaded', (info) => {
 });
 
 let win;
+let lastMediaGuidanceAt = 0;
+let lastMediaGuidanceKey = '';
 
-const isMessengerOrigin = (url) => {
-    try {
-        const parsedUrl = new URL(url);
-        const hostname = parsedUrl.hostname.toLowerCase();
-        const isAllowedHost = hostname === 'messenger.com'
-            || hostname.endsWith('.messenger.com')
-            || hostname === 'facebook.com'
-            || hostname.endsWith('.facebook.com');
+const getMediaSettingsUrl = (mediaType) => {
+    if (process.platform === 'darwin') {
+        return mediaType === 'audio'
+            ? 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone'
+            : 'x-apple.systempreferences:com.apple.preference.security?Privacy_Camera';
+    }
+    if (process.platform === 'win32') {
+        return mediaType === 'audio'
+            ? 'ms-settings:privacy-microphone'
+            : 'ms-settings:privacy-webcam';
+    }
+    return '';
+};
 
-        return parsedUrl.protocol === 'https:' && isAllowedHost;
-    } catch {
+const getMediaLabel = (mediaTypes) => {
+    if (mediaTypes.includes('audio') && mediaTypes.includes('video')) {
+        return 'microphone and camera';
+    }
+    if (mediaTypes.includes('video')) {
+        return 'camera';
+    }
+    if (mediaTypes.includes('audio')) {
+        return 'microphone';
+    }
+    return 'microphone or camera';
+};
+
+const showMessageBox = async (options) => win && !win.isDestroyed()
+    ? dialog.showMessageBox(win, options)
+    : dialog.showMessageBox(options);
+
+const shouldShowMediaGuidance = (mediaTypes) => {
+    const guidanceKey = [...mediaTypes].sort().join(',');
+    const now = Date.now();
+    const lastMediaTypes = lastMediaGuidanceKey.split(',');
+    const overlapsLastGuidance = mediaTypes.some((mediaType) =>
+        lastMediaTypes.includes(mediaType)
+    );
+    if (
+        (guidanceKey === lastMediaGuidanceKey || overlapsLastGuidance)
+        && now - lastMediaGuidanceAt < 1500
+    ) {
         return false;
     }
+    lastMediaGuidanceKey = guidanceKey;
+    lastMediaGuidanceAt = now;
+    return true;
 };
 
-const getRequestedMediaTypes = (permission, details) => {
-    const mediaTypes = details && details.mediaTypes;
-
-    if (permission === 'audioCapture') {
-        return ['audio'];
-    }
-    if (permission === 'videoCapture') {
-        return ['video'];
-    }
-    if (permission !== 'media' || !Array.isArray(mediaTypes)) {
-        return [];
+const showMediaGuidance = async ({ reason, mediaTypes, status }) => {
+    if (!shouldShowMediaGuidance(mediaTypes)) {
+        return;
     }
 
-    return mediaTypes.filter((type) => type === 'audio' || type === 'video');
-};
+    const mediaLabel = getMediaLabel(mediaTypes);
+    const settingsText = process.platform === 'darwin'
+        ? 'Open System Settings > Privacy & Security to enable access, then retry the call in Messenger.'
+        : 'Open Windows Settings > Privacy & security to enable desktop app access, then retry the call in Messenger.';
+    const detail = reason === 'status-error' || reason === 'os-unavailable'
+        ? `Messenger could not verify ${mediaLabel} access. ${settingsText}`
+        : `Messenger cannot use the ${mediaLabel} because access is ${status || 'blocked'}. ${settingsText}`;
+    const settingsButton = `Open ${mediaTypes.length > 1 ? 'Settings' : getMediaLabel(mediaTypes)} Settings`;
+    const result = await showMessageBox({
+        type: 'warning',
+        title: 'Media access unavailable',
+        message: `${getMediaLabel(mediaTypes)} access is unavailable`,
+        detail,
+        buttons: [settingsButton, 'Not now'],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true
+    });
 
-const configureMediaPermissions = () => {
-    const defaultSession = session.defaultSession;
-
-    defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
-        const requestingUrl = details.requestingUrl || webContents.getURL();
-        const mediaTypes = getRequestedMediaTypes(permission, details);
-        if (!isMessengerOrigin(requestingUrl) || mediaTypes.length === 0) {
-            callback(false);
-            return;
+    if (result.response === 0) {
+        const settingsUrl = getMediaSettingsUrl(mediaTypes[0]);
+        if (settingsUrl) {
+            await shell.openExternal(settingsUrl);
         }
-
-        const grantMediaPermission = async () => {
-            if (process.platform === 'darwin') {
-                for (const mediaType of mediaTypes) {
-                    const granted = await systemPreferences.askForMediaAccess(
-                        mediaType === 'audio' ? 'microphone' : 'camera'
-                    );
-                    if (!granted) {
-                        callback(false);
-                        return;
-                    }
-                }
-            }
-
-            callback(true);
-        };
-
-        grantMediaPermission().catch((error) => {
-            console.error('Failed to request Messenger media access:', error);
-            callback(false);
-        });
-    });
-
-    defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
-        return isMessengerOrigin(requestingOrigin)
-            && getRequestedMediaTypes(permission, details).length > 0;
-    });
+    }
 };
+
+const mediaPermissionManager = createMediaPermissionManager({
+    platform: process.platform,
+    systemPreferences,
+    showGuidance: showMediaGuidance
+});
 
 const gotTheLock = app.requestSingleInstanceLock();
 
@@ -146,7 +169,7 @@ const reattachChatTitleOverride = async () => {
 
 
 app.whenReady().then(() => {
-    configureMediaPermissions();
+    mediaPermissionManager.registerSession(session.defaultSession);
 
     const splash = new BrowserWindow({
         width: 400,
@@ -166,13 +189,21 @@ app.whenReady().then(() => {
         autoHideMenuBar: true,
         webPreferences: {
             contextIsolation: true,
-            backgroundThrottling: false
+            nodeIntegration: false,
+            backgroundThrottling: false,
+            preload: path.join(__dirname, 'src/messenger-preload.js')
         },
         session: session.defaultSession
     });
     win.loadURL('https://www.messenger.com');
     // win.loadURL('https://www.facebook.com/messages');
     win.webContents.on('did-finish-load', async () => {
+        try {
+            await installMediaErrorReporter();
+        } catch (err) {
+            console.error('Failed to install media error reporter:', err);
+        }
+
         try {
             await styleMessages(win);
         } catch (err) {
@@ -390,6 +421,23 @@ app.whenReady().then(() => {
         shell.openExternal(url);
     });
 
+    ipcMain.on('media-access-error', (event, error) => {
+        const senderUrl = event.senderFrame && event.senderFrame.url
+            ? event.senderFrame.url
+            : win.webContents.getURL();
+        if (
+            event.sender !== win.webContents
+            || !isTrustedAppOrigin(senderUrl)
+            || !mediaPermissionManager
+        ) {
+            return;
+        }
+
+        showGetUserMediaError(error).catch((err) => {
+            console.error('Failed to show media access error:', err);
+        });
+    });
+
     win.webContents.on('before-input-event', (event, input) => {
         if (input.control && input.type === 'keyDown') {
             const digit = parseInt(input.key);
@@ -453,6 +501,92 @@ app.whenReady().then(() => {
 
     updateBadge(app, win, tray, 0); // Initialize badge
 });
+
+const installMediaErrorReporter = () => win.webContents.executeJavaScript(`
+    (() => {
+        if (
+            !navigator.mediaDevices
+            || typeof navigator.mediaDevices.getUserMedia !== 'function'
+            || navigator.mediaDevices.__messengerErrorReporterInstalled
+        ) {
+            return false;
+        }
+
+        const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getUserMedia = async (constraints = {}) => {
+            try {
+                return await originalGetUserMedia(constraints);
+            } catch (error) {
+                const handledErrors = [
+                    'NotAllowedError',
+                    'NotFoundError',
+                    'NotReadableError',
+                    'SecurityError'
+                ];
+                if (handledErrors.includes(error && error.name)) {
+                    const mediaTypes = [];
+                    if (constraints.audio) mediaTypes.push('audio');
+                    if (constraints.video) mediaTypes.push('video');
+                    window.messengerPermissions?.reportMediaError({
+                        name: error.name,
+                        message: error.message,
+                        mediaTypes
+                    });
+                }
+                throw error;
+            }
+        };
+        Object.defineProperty(navigator.mediaDevices, '__messengerErrorReporterInstalled', {
+            value: true
+        });
+        return true;
+    })();
+`);
+
+const showGetUserMediaError = async (error) => {
+    if (!error || typeof error !== 'object') {
+        return;
+    }
+
+    const mediaTypes = Array.isArray(error.mediaTypes)
+        ? error.mediaTypes.filter((type) => type === 'audio' || type === 'video')
+        : [];
+    const mediaLabel = getMediaLabel(mediaTypes);
+    const commonDetail = 'After correcting the problem, retry the call in Messenger.';
+
+    const messages = {
+        NotAllowedError: `Permission to use the ${mediaLabel} was denied. Open system privacy settings and allow Messenger desktop access. ${commonDetail}`,
+        NotFoundError: `No ${mediaLabel} was found. Connect or enable the device, then retry the call.`,
+        NotReadableError: `The ${mediaLabel} is unavailable or is being used by another application. Close the other application and retry the call.`,
+        SecurityError: `The call could not access the ${mediaLabel} because the browser context is not secure.`
+    };
+
+    if (!Object.hasOwn(messages, error.name)) {
+        return;
+    }
+
+    if (!shouldShowMediaGuidance(mediaTypes)) {
+        return;
+    }
+
+    const result = await showMessageBox({
+        type: 'error',
+        title: 'Call could not start',
+        message: `${mediaLabel} is unavailable`,
+        detail: messages[error.name],
+        buttons: error.name === 'NotAllowedError' ? ['Open Settings', 'Not now'] : ['OK'],
+        defaultId: 0,
+        cancelId: error.name === 'NotAllowedError' ? 1 : 0,
+        noLink: true
+    });
+
+    if (result.response === 0 && error.name === 'NotAllowedError') {
+        const settingsUrl = getMediaSettingsUrl(mediaTypes[0]);
+        if (settingsUrl) {
+            await shell.openExternal(settingsUrl);
+        }
+    }
+};
 
 app.on('second-instance', () => {
     if (win) {

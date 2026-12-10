@@ -30,7 +30,8 @@ const openFacebookHandler = ({ url }) => {
         webPreferences: {
             // run injected scripts in the page context so we can override
             // visibility/focus APIs used by Facebook to pause videos
-            contextIsolation: false,
+            contextIsolation: true,
+            nodeIntegration: false,
             backgroundThrottling: false
         },
         session: session.defaultSession

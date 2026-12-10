@@ -53,6 +53,27 @@ This builds and publishes to configured distribution channels.
 
 Messenger voice and video calls use the microphone and camera permissions provided
 to the Messenger website. The app allows those permissions only for HTTPS
-Messenger and Facebook domains. On macOS, approve the microphone and camera
-requests in the system dialogs; if access was previously denied, enable it for
-Messenger in System Settings under Privacy & Security.
+Messenger and Facebook domains. Audio-only calls request only the microphone;
+video calls request the microphone and camera.
+
+On macOS, approve each request in the system dialog. If access was previously
+denied, open System Settings > Privacy & Security and enable Messenger under
+Microphone and Camera as needed. On Windows, enable microphone and camera access
+for desktop applications in Settings > Privacy & security. After changing a
+system permission, retry the call in Messenger.
+
+Permission failures are shown in the app instead of failing silently. Messages
+distinguish denied access, missing devices, devices in use, and insecure
+contexts.
+
+## Testing
+
+Run the automated permission-policy tests:
+
+```bash
+npm test
+```
+
+System privacy prompts must also be verified manually in development and in a
+packaged application: first audio call, first video call, denied microphone,
+denied camera, and retrying after enabling access in system settings.

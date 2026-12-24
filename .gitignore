@@ -1,2 +1,41 @@
+# Node / package managers
 node_modules/
+.pnp.*
+.pnp-loader.mjs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage/
+.nyc_output/
+
+# Rust / Tauri
+src-tauri/target/
+/target/
+src-tauri/gen/
+*.rs.bk
+*.orig
+
+# Packaged output
 dist/
+
+# Logs
+*.log
+
+# Local environment / signing material
+.env
+.env.*
+!.env.example
+*.key
+*.key.txt
+*.pem
+.tauri/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+._*
+*.swp
+*.swo
+*~

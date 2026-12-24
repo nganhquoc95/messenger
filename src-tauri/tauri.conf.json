@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Messenger",
+  "version": "1.0.9",
+  "identifier": "com.nganhquoc95.messenger",
+  "build": {
+    "frontendDist": "../src/frontend"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": true,
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+          "icons/icon.ico",
+          "../assets/icon.png"
+        ],
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      },
+      "wix": {}
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/nganhquoc95/messenger/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk5N0JDREQxNzNFRTBDMEUKUldRT0RPNXowYzE3bWZaaXQ5NnN6UWxWVEI5Z0ZQbHp1WTdNNTkyZEVpeDhOQVFDdDBtZ2ZsSWUK"
+    }
+  }
+}

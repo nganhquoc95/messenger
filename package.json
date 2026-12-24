@@ -1,66 +1,18 @@
 {
   "name": "messenger",
   "version": "1.0.9",
-  "main": "main.js",
-  "scripts": {
-    "start": "electron .",
-    "test": "node --test",
-    "build": "electron-builder",
-    "dist": "electron-builder",
-    "publish": "electron-builder --publish always"
-  },
-  "keywords": [],
+  "description": "Messenger desktop application built with Tauri.",
   "author": "Jonathan Nguyen",
   "license": "ISC",
-  "description": "Messenger desktop application built with Electron.",
+  "scripts": {
+    "start": "tauri dev",
+        "dev": "tauri dev",
+        "build": "tauri build --bundles nsis,msi --publish",
+        "dist": "tauri build --bundles nsis,msi && node copy-dist.js",
+        "publish": "tauri build --bundles nsis,msi --publish",
+        "test": "cargo test --release --lib --manifest-path src-tauri/Cargo.toml"
+  },
   "devDependencies": {
-    "electron": "^39.2.7",
-    "electron-builder": "^26.0.12"
-  },
-  "dependencies": {
-    "canvas": "^3.2.0",
-    "electron-updater": "^6.8.3"
-  },
-  "build": {
-    "appId": "com.messenger.app",
-    "productName": "Messenger",
-    "directories": {
-      "output": "dist"
-    },
-    "electronLanguages": [
-      "en-US",
-      "vi"
-    ],
-    "files": [
-      "main.js",
-      "src/**",
-      "assets/**",
-      "splash.html"
-    ],
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "nganhquoc95",
-        "repo": "messenger",
-        "releaseType": "draft"
-      }
-    ],
-    "asar": true,
-    "compression": "maximum",
-    "win": {
-      "target": [
-        "msi",
-        "nsis"
-      ],
-      "icon": "assets/icon.png"
-    },
-    "mac": {
-      "target": "dmg",
-      "icon": "assets/icon.png",
-      "extendInfo": {
-        "NSMicrophoneUsageDescription": "Messenger needs microphone access for voice and video calls.",
-        "NSCameraUsageDescription": "Messenger needs camera access for video calls."
-      }
-    }
+    "@tauri-apps/cli": "^2.13.1"
   }
 }

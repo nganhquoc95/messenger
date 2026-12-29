@@ -7,17 +7,9 @@ on:
 
 jobs:
   release:
+    runs-on: windows-latest
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            args: '--bundles msi,nsis'
-          - platform: macos-latest
-            args: '--target universal-apple-darwin --bundles dmg'
-    runs-on: ${{ matrix.platform }}
 
     steps:
       - name: Checkout
@@ -32,8 +24,6 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@v2
@@ -53,7 +43,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: Messenger ${{ github.ref_name }}
-          releaseBody: Download the Windows installers or universal macOS DMG from the release assets.
+          releaseBody: Download the Windows installers from the release assets.
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          args: '--bundles msi,nsis'

@@ -1,4 +1,4 @@
-name: Build/Release
+name: Build/Release Tauri
 
 on:
   push:
@@ -7,33 +7,53 @@ on:
 
 jobs:
   release:
-    runs-on: windows-latest
     permissions:
       contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: '--bundles msi,nsis'
+          - platform: macos-latest
+            args: '--target universal-apple-darwin --bundles dmg'
+    runs-on: ${{ matrix.platform }}
 
     steps:
-      - name: Checkout Code
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Cache node modules
-        id: cache-npm
-        uses: actions/cache@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          path: node_modules
-          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - name: Install Dependencies
-        if: steps.cache-npm.outputs.cache-hit != 'true'
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+
+      - name: Install dependencies
         run: npm ci
 
-      - name: Build and Publish Electron App
-        run: npm run publish
+      - name: Test
+        run: npm test
+
+      - name: Build and publish Tauri app
+        uses: tauri-apps/tauri-action@v1
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Messenger ${{ github.ref_name }}
+          releaseBody: Download the Windows installers or universal macOS DMG from the release assets.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

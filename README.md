@@ -1,79 +1,61 @@
 # Messenger
 
-A basic Electron application for Messenger.
+Messenger desktop is a Tauri 2 application that opens Messenger.com in the
+system webview.
 
-## Getting Started
+## Requirements
 
-1. Install dependencies: `npm install`
-2. Run the app: `npm start`
+- Node.js and npm
+- Rust and Cargo
+- Tauri platform prerequisites (WebView2 and Microsoft C++ Build Tools on
+  Windows; Xcode command-line tools on macOS)
 
 ## Development
 
-- Main process: `main.js`
-
-## Building the App
-
-### Prerequisites
-- Node.js and npm installed
-- electron-builder configured (already included)
-
-### Build for Distribution (Windows & macOS)
-
 ```bash
-npm run dist
+npm install
+npm start
 ```
 
-This creates installers in the `dist/` directory:
-- **Windows**: MSI installer
-- **macOS**: DMG installer
+The Tauri host and native window behavior are in `src-tauri/`. The Messenger
+page customizations are injected from `src/messenger-init.js`.
 
-### Build with Publish (CI/CD)
+## Build
 
 ```bash
 npm run build
 ```
 
-This builds and publishes to configured distribution channels.
-
-## Supported Targets
-
-- **Windows**: MSI installer
-- **macOS**: DMG installer
+Tauri writes release bundles under `src-tauri/target/release/bundle`. Windows
+builds target MSI and NSIS installers; macOS builds target DMG.
 
 ## Features
 
-- Messenger.com integration in Electron
-- Tray icon with quick access menu
-- Show/Hide window functionality
-- Clear Cache and temporary data
-- Message badge counter from page title
-- Voice and video calls using the computer's microphone and camera
+- Messenger.com in a native Tauri webview with persistent webview data
+- Tray menu to show, hide, or quit the app; closing the main window hides it
+- Single-instance behavior and Windows start-at-login toggle
+- External links open in the system browser; Messenger and Facebook login/message
+  pages remain in-app
+- `Ctrl+1` through `Ctrl+9` switches to the corresponding chat
+- Messenger layout adjustments and conversation-title behavior
+- Unread count in the native window title and tray icon/tooltip
+- About window with app version
+- Voice and video calls use the microphone and camera permissions provided by
+  the operating system webview
 
-## Calls
-
-Messenger voice and video calls use the microphone and camera permissions provided
-to the Messenger website. The app allows those permissions only for HTTPS
-Messenger and Facebook domains. Audio-only calls request only the microphone;
-video calls request the microphone and camera.
-
-On macOS, approve each request in the system dialog. If access was previously
-denied, open System Settings > Privacy & Security and enable Messenger under
-Microphone and Camera as needed. On Windows, enable microphone and camera access
-for desktop applications in Settings > Privacy & security. After changing a
-system permission, retry the call in Messenger.
-
-Permission failures are shown in the app instead of failing silently. Messages
-distinguish denied access, missing devices, devices in use, and insecure
-contexts.
+The webview's native permission flow is used for camera and microphone access.
+If access is denied, enable it for Messenger in the operating system privacy
+settings, then retry the call.
 
 ## Testing
-
-Run the automated permission-policy tests:
 
 ```bash
 npm test
 ```
 
-System privacy prompts must also be verified manually in development and in a
-packaged application: first audio call, first video call, denied microphone,
-denied camera, and retrying after enabling access in system settings.
+The previous Electron updater and Electron-specific permission dialogs have not
+been carried over. Tauri updates require signed update artifacts and a
+configured public key; set those up before enabling automatic updates for
+releases. The native dock/taskbar numeric badge is not currently reproduced;
+the unread count remains available in the window title and tray tooltip. Verify
+camera and microphone prompts on each target OS when testing a packaged build.

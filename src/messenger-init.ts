@@ -1,3 +1,7 @@
+interface Window {
+    __messengerDesktopEnhancementsInstalled?: boolean;
+}
+
 (() => {
     const installMessengerEnhancements = () => {
         if (window.__messengerDesktopEnhancementsInstalled) return;
@@ -43,12 +47,12 @@
             const titleLink = header.querySelector('[role="link"], a');
             if (!titleLink || (target !== titleLink && !titleLink.contains(target))) return;
 
-            const buttons = [...header.querySelectorAll('[role="button"]')];
+            const buttons = [...header.querySelectorAll<HTMLElement>('[role="button"]')];
             const infoButton = buttons.find((button) => {
                 const label = `${button.getAttribute('aria-label') || ''} ${button.title || ''}`
                     .toLowerCase();
                 return label.includes('info') || label.includes('details');
-            }) || header.querySelector('.x1c9tyrk[role="button"]') || buttons[0];
+            }) || header.querySelector<HTMLElement>('.x1c9tyrk[role="button"]') || buttons[0];
 
             if (infoButton) {
                 event.preventDefault();
@@ -65,7 +69,8 @@
                 '[data-testid="mwthreadlist-item"]',
                 '.x1n2onr6[role="link"]'
             ];
-            const items = selectors.map((selector) => document.querySelectorAll(selector))
+            const items = selectors.map((selector) =>
+                document.querySelectorAll<HTMLElement>(selector))
                 .find((matches) => matches.length > 0);
             const item = items?.[index];
             if (item) {

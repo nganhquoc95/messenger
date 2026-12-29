@@ -17,8 +17,10 @@ npm install
 npm start
 ```
 
-The Tauri host and native window behavior are in `src-tauri/`. The Messenger
-page customizations are injected from `src/messenger-init.js`.
+The Tauri host and native window behavior are in `src-tauri/`. Messenger's
+TypeScript scripts are in `src/`; the build script recursively discovers and
+bundles each `.ts` file for injection during Tauri dev/build commands.
+`frontend/` contains the local About window assets.
 
 ## Build
 
@@ -39,6 +41,10 @@ builds target MSI and NSIS installers; macOS builds target DMG.
 - `Ctrl+1` through `Ctrl+9` switches to the corresponding chat
 - Messenger layout adjustments and conversation-title behavior
 - Unread count in the native window title and tray icon/tooltip
+- Taskbar attention when Messenger's unread title count increases while the
+  app window is unfocused or minimized; attention clears when the window regains
+  focus. The remote Tauri capability is restricted to Messenger origins and the
+  focus/minimize/attention APIs.
 - About window with app version
 - Voice and video calls use the microphone and camera permissions provided by
   the operating system webview

@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "messenger-attention",
+  "description": "Allow Messenger to request taskbar attention and observe focus state.",
+  "windows": ["main"],
+  "remote": {
+    "urls": [
+      "https://messenger.com",
+      "https://www.messenger.com"
+    ]
+  },
+  "permissions": [
+    "core:window:allow-is-focused",
+    "core:window:allow-is-minimized",
+    "core:window:allow-request-user-attention",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

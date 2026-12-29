@@ -1,1 +1,1 @@
-{}
+{"messenger-attention":{"identifier":"messenger-attention","description":"Allow Messenger to request taskbar attention and observe focus state.","remote":{"urls":["https://messenger.com","https://www.messenger.com"]},"local":true,"windows":["main"],"permissions":["core:window:allow-is-focused","core:window:allow-is-minimized","core:window:allow-request-user-attention","core:event:allow-listen","core:event:allow-unlisten"]}}

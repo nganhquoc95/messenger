@@ -237,13 +237,18 @@ fn main() {
             let navigation_opener = opener.clone();
             let title_app = app.handle().clone();
             let url = Url::parse(MESSENGER_URL).expect("Messenger URL is valid");
+            let initialization_script = format!(
+                "{}\n{}",
+                include_str!("../generated/messenger-init.js"),
+                include_str!("../generated/message-attention.js")
+            );
             let main_window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title("Messenger")
                 .inner_size(1000.0, 800.0)
                 .min_inner_size(800.0, 600.0)
                 .resizable(true)
                 .visible(true)
-                .initialization_script(include_str!("../../src/messenger-init.js"))
+                .initialization_script(initialization_script)
                 .on_navigation(move |url| {
                     if is_allowed_messenger_url(url) {
                         true

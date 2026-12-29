@@ -4,12 +4,17 @@
   "version": "1.0.9",
   "identifier": "com.messenger.desktop",
   "build": {
+    "beforeBuildCommand": "npm run build:attention",
+    "beforeDevCommand": {
+      "script": "npm run build:attention",
+      "wait": true
+    },
     "frontendDist": "../frontend"
   },
   "app": {
     "security": {
       "csp": null,
-      "capabilities": []
+      "capabilities": ["messenger-attention"]
     },
     "windows": [],
     "withGlobalTauri": false

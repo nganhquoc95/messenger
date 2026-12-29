@@ -3,8 +3,9 @@
   "version": "1.0.9",
   "scripts": {
     "start": "tauri dev",
-    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
-    "build": "tauri build",
+    "build:attention": "tsc --project tsconfig.json && node scripts/build-typescript.mjs",
+    "test": "npm run build:attention && cargo test --manifest-path src-tauri/Cargo.toml",
+    "build": "npm run build:attention && tauri build",
     "dist": "tauri build"
   },
   "keywords": [],
@@ -12,6 +13,9 @@
   "license": "ISC",
   "description": "Messenger desktop application built with Tauri.",
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.1"
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
   }
 }

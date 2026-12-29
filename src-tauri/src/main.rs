@@ -57,8 +57,15 @@ fn open_external(app: &AppHandle, url: &Url) {
 
 fn show_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.set_focus();
+        if let Err(error) = window.unminimize() {
+            eprintln!("Failed to restore Messenger window: {error}");
+        }
+        if let Err(error) = window.show() {
+            eprintln!("Failed to show Messenger window: {error}");
+        }
+        if let Err(error) = window.set_focus() {
+            eprintln!("Failed to focus Messenger window: {error}");
+        }
     }
 }
 
@@ -221,15 +228,17 @@ fn main() {
                 .on_menu_event(move |_tray, event| {
                     handle_menu_event(&tray_menu_app, event.id().as_ref());
                 })
-                .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click {
+                .on_tray_icon_event(|tray, event| match event {
+                    TrayIconEvent::Click {
                         button: MouseButton::Left,
                         button_state: MouseButtonState::Up,
                         ..
-                    } = event
-                    {
-                        show_main_window(tray.app_handle());
                     }
+                    | TrayIconEvent::DoubleClick {
+                        button: MouseButton::Left,
+                        ..
+                    } => show_main_window(tray.app_handle()),
+                    _ => {}
                 })
                 .build(app)?;
 

@@ -6,7 +6,7 @@ system webview.
 ## Requirements
 
 - Node.js and npm
-- Rust and Cargo
+- Rust 1.100.0 and Cargo (selected by `rust-toolchain.toml`)
 - Tauri platform prerequisites (WebView2 and Microsoft C++ Build Tools on
   Windows; Xcode command-line tools on macOS)
 

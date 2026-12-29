@@ -5,8 +5,7 @@
     "start": "tauri dev",
     "build:attention": "tsc --project tsconfig.json && node scripts/build-typescript.mjs",
     "test": "npm run build:attention && cargo test --manifest-path src-tauri/Cargo.toml",
-    "build": "npm run build:attention && tauri build",
-    "dist": "tauri build"
+    "build": "npm run build:attention && tauri build"
   },
   "keywords": [],
   "author": "Jonathan Nguyen",

@@ -345,6 +345,48 @@
       "description": "Permission identifier",
       "oneOf": [
         {
+          "description": "Allows changing application lock settings while the application is unlocked.",
+          "type": "string",
+          "const": "allow-configure-application-lock",
+          "markdownDescription": "Allows changing application lock settings while the application is unlocked."
+        },
+        {
+          "description": "Allows reading lock status without exposing credentials or password hashes.",
+          "type": "string",
+          "const": "allow-get-lock-state",
+          "markdownDescription": "Allows reading lock status without exposing credentials or password hashes."
+        },
+        {
+          "description": "Allows manually locking the application.",
+          "type": "string",
+          "const": "allow-lock-application-now",
+          "markdownDescription": "Allows manually locking the application."
+        },
+        {
+          "description": "Allows recording activity to reset the automatic lock timer.",
+          "type": "string",
+          "const": "allow-record-lock-activity",
+          "markdownDescription": "Allows recording activity to reset the automatic lock timer."
+        },
+        {
+          "description": "Allows returning to Messenger while the application is unlocked.",
+          "type": "string",
+          "const": "allow-return-to-messenger",
+          "markdownDescription": "Allows returning to Messenger while the application is unlocked."
+        },
+        {
+          "description": "Allows submitting a PIN or password to unlock the application.",
+          "type": "string",
+          "const": "allow-unlock-application",
+          "markdownDescription": "Allows submitting a PIN or password to unlock the application."
+        },
+        {
+          "description": "Allows the hidden Messenger monitor to report only an unread message count.",
+          "type": "string",
+          "const": "allow-update-lock-unread-count",
+          "markdownDescription": "Allows the hidden Messenger monitor to report only an unread message count."
+        },
+        {
           "description": "This permission set configures if your\napplication can enable or disable auto\nstarting the application on boot.\n\n#### Granted Permissions\n\nIt allows all to check, enable and\ndisable the automatic start on boot.\n\n\n#### This default permission set includes:\n\n- `allow-enable`\n- `allow-disable`\n- `allow-is-enabled`",
           "type": "string",
           "const": "autostart:default",

@@ -1,0 +1,34 @@
+[[permission]]
+identifier = "allow-get-lock-state"
+description = "Allows reading lock status without exposing credentials or password hashes."
+commands.allow = ["get_lock_state"]
+
+[[permission]]
+identifier = "allow-unlock-application"
+description = "Allows submitting a PIN or password to unlock the application."
+commands.allow = ["unlock_application"]
+
+[[permission]]
+identifier = "allow-configure-application-lock"
+description = "Allows changing application lock settings while the application is unlocked."
+commands.allow = ["configure_application_lock"]
+
+[[permission]]
+identifier = "allow-lock-application-now"
+description = "Allows manually locking the application."
+commands.allow = ["lock_application_now"]
+
+[[permission]]
+identifier = "allow-return-to-messenger"
+description = "Allows returning to Messenger while the application is unlocked."
+commands.allow = ["return_to_messenger"]
+
+[[permission]]
+identifier = "allow-record-lock-activity"
+description = "Allows recording activity to reset the automatic lock timer."
+commands.allow = ["record_lock_activity"]
+
+[[permission]]
+identifier = "allow-update-lock-unread-count"
+description = "Allows the hidden Messenger monitor to report only an unread message count."
+commands.allow = ["update_lock_unread_count"]

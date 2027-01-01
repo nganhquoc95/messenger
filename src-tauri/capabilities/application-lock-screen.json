@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "application-lock-screen",
+  "description": "Allow only lock-state reading and unlock attempts in the local lock screen.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-get-lock-state",
+    "allow-unlock-application",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

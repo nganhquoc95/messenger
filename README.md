@@ -48,16 +48,36 @@ builds target MSI and NSIS installers; macOS builds target DMG.
 - About window with app version
 - Voice and video calls use the microphone and camera permissions provided by
   the operating system webview
+- Optional application lock with an Argon2id PIN/password, OS credential-store
+  settings, inactivity and focus-loss locking, startup locking, and progressive
+  delays after incorrect unlock attempts. Open **Security Settings** from the
+  system tray menu to configure it; the lock screen replaces the Messenger
+  document while locked.
+- While locked, a hidden Messenger monitor continues to detect unread title
+  changes and shows only a generic new-message count on the lock screen.
 
 The webview's native permission flow is used for camera and microphone access.
 If access is denied, enable it for Messenger in the operating system privacy
 settings, then retry the call.
+
+Application lock credentials and settings are stored in the Windows Credential
+Manager or macOS Keychain. The password hash is never returned to the frontend.
+The lock-on-startup option relocks the app on every launch; if the app was
+already locked when it exited, that locked state is also retained. An
+“Immediately” timeout locks when the app has no focused window. Security
+settings are available from the tray while unlocked.
 
 ## Testing
 
 ```bash
 npm test
 ```
+
+To exercise the application lock, open **Security Settings** in the tray,
+enable it with a PIN/password of at least four characters, and test manual,
+idle, focus-loss, and restart locking. The automatic timeout is evaluated by
+the native host, while Messenger activity is reported through a command that
+grants no access to credential or settings commands.
 
 The previous Electron updater and Electron-specific permission dialogs have not
 been carried over. Tauri updates require signed update artifacts and a

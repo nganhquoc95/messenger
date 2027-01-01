@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Messenger is locked</title>
+    <link rel="stylesheet" href="security.css">
+</head>
+<body>
+    <main class="lock-layout">
+        <section class="lock-card" aria-labelledby="lockTitle">
+            <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" role="img">
+                    <path d="M20 3a17 17 0 0 0-14.4 26.1L4 37l8.2-1.5A17 17 0 1 0 20 3Z" fill="currentColor"/>
+                    <path d="m11 23 6-6 4 4 7-4-6 8-4-4-7 2Z" fill="#fff"/>
+                </svg>
+            </div>
+            <div class="brand-name">Messenger <span>Desktop</span></div>
+            <div class="avatar" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="24" fill="#252c3d"/>
+                    <circle cx="24" cy="18" r="8" fill="#aab3c5"/>
+                    <path d="M9 42c1.8-8 7.4-12 15-12s13.2 4 15 12" fill="#aab3c5"/>
+                </svg>
+            </div>
+            <h1 id="lockTitle">App is locked</h1>
+            <p class="subtitle">Enter your PIN or password to continue.</p>
+            <p class="new-message" id="unreadMessageCount" role="status" aria-live="polite" hidden></p>
+            <form id="unlockForm">
+                <label for="password">PIN or password</label>
+                <div class="password-field">
+                    <input id="password" name="password" type="password"
+                        autocomplete="off" required minlength="4" maxlength="128"
+                        autofocus>
+                    <button class="reveal-button" id="revealPassword" type="button"
+                        aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
+                <button class="primary-button" id="unlockButton" type="submit" disabled>Checking…</button>
+                <p class="message" id="errorMessage" role="alert" aria-live="polite"></p>
+            </form>
+            <p class="footnote">Your Messenger window stays protected until you unlock it.</p>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "security-settings",
+  "description": "Allow security settings and manual locking in the local settings window.",
+  "windows": ["security"],
+  "permissions": [
+    "allow-get-lock-state",
+    "allow-configure-application-lock",
+    "allow-lock-application-now",
+    "allow-return-to-messenger",
+    "allow-record-lock-activity"
+  ]
+}

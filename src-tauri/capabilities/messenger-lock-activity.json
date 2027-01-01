@@ -1,0 +1,20 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "messenger-lock-activity",
+  "description": "Allow Messenger pages to reset the inactivity timer and nothing else.",
+  "windows": ["main", "message-monitor"],
+  "remote": {
+    "urls": [
+      "https://messenger.com",
+      "https://www.messenger.com",
+      "https://facebook.com",
+      "https://www.facebook.com",
+      "https://*.messenger.com",
+      "https://*.facebook.com"
+    ]
+  },
+  "permissions": [
+    "allow-record-lock-activity",
+    "allow-update-lock-unread-count"
+  ]
+}

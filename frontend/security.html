@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Security settings</title>
+    <link rel="stylesheet" href="security.css">
+</head>
+<body>
+    <main class="settings-layout">
+        <header class="settings-header">
+            <div class="brand-mark small" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                    <path d="M20 3a17 17 0 0 0-14.4 26.1L4 37l8.2-1.5A17 17 0 1 0 20 3Z" fill="currentColor"/>
+                    <path d="m11 23 6-6 4 4 7-4-6 8-4-4-7 2Z" fill="#fff"/>
+                </svg>
+            </div>
+            <div>
+                <p class="eyebrow">MESSENGER DESKTOP</p>
+                <h1>Security</h1>
+            </div>
+        </header>
+
+        <section class="settings-card" aria-labelledby="lockSettingsTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="lockSettingsTitle">Application lock</h2>
+                    <p>Require your PIN or password to open Messenger.</p>
+                </div>
+                <label class="switch" aria-label="Enable application lock">
+                    <input id="enabled" type="checkbox">
+                    <span class="switch-track"></span>
+                </label>
+            </div>
+
+            <label class="field-label" for="newPassword">PIN or password</label>
+            <div class="password-field">
+                <input id="newPassword" type="password" autocomplete="off"
+                    minlength="4" maxlength="128">
+                <button class="reveal-button" id="revealNewPassword" type="button"
+                    aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+            <p class="hint" id="passwordHint">Use at least 4 characters. Leave blank to keep the current PIN.</p>
+            <label class="field-label" for="confirmPassword">Confirm new PIN or password</label>
+            <div class="password-field">
+                <input id="confirmPassword" type="password" autocomplete="off"
+                    minlength="4" maxlength="128">
+            </div>
+            <p class="hint">Leave both fields blank to keep the current PIN.</p>
+
+            <label class="field-label" for="timeout">Lock after inactivity</label>
+            <select id="timeout">
+                <option value="0">Immediately when the app is unfocused</option>
+                <option value="60">1 minute</option>
+                <option value="300">5 minutes</option>
+                <option value="600">10 minutes</option>
+                <option value="900">15 minutes</option>
+                <option value="1800">30 minutes</option>
+            </select>
+
+            <div class="option-list">
+                <label class="check-row">
+                    <input id="lockOnStartup" type="checkbox">
+                    <span><strong>Lock on startup</strong><small>Require your PIN whenever the app starts.</small></span>
+                </label>
+                <label class="check-row">
+                    <input id="lockOnFocusLoss" type="checkbox">
+                    <span><strong>Lock when the app loses focus</strong><small>Lock when all Messenger Desktop windows are unfocused.</small></span>
+                </label>
+            </div>
+
+            <p class="message" id="statusMessage" role="alert" aria-live="polite"></p>
+            <div class="button-row">
+                <button class="secondary-button" id="lockNow" type="button">Lock now</button>
+                <button class="primary-button" id="saveSettings" type="button">Save security settings</button>
+            </div>
+        </section>
+        <button class="back-button" id="backToMessenger" type="button">Back to Messenger</button>
+    </main>
+</body>
+</html>

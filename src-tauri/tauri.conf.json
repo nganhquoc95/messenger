@@ -14,7 +14,12 @@
   "app": {
     "security": {
       "csp": null,
-      "capabilities": ["messenger-attention"]
+      "capabilities": [
+        "messenger-attention",
+        "application-lock-screen",
+        "security-settings",
+        "messenger-lock-activity"
+      ]
     },
     "windows": [],
     "withGlobalTauri": false
